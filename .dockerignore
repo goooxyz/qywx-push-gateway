@@ -1,0 +1,8 @@
+# 白名单策略：构建上下文只保留运行必需的 3 个文件。
+# 凭据（.env）、文档、部署脚本、测试与本地产物一律不进 Docker 上下文，
+# 既减小上下文体积，也避免敏感文件被误 COPY 进镜像层。
+*
+!.dockerignore
+!requirements.txt
+!app.py
+!gunicorn_conf.py

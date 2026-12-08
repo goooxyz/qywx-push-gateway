@@ -1,0 +1,24 @@
+# 同机部署专用：与上游 Webhook 发送方（如 Agent2API）同机时，端口只绑回环，公网扫不到
+services:
+  qywx-push-gateway:
+    build: .
+    image: qywx-push-gateway:1.0.0
+    container_name: qywx-push-gateway
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true      # 禁止容器内提权
+    ports:
+      - "127.0.0.1:5105:5105"       # 只有本机能访问
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,urllib.request,sys;p=os.getenv('QYWX_PORT','5105');sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:'+p+'/healthz',timeout=2).status==200 else 1)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"

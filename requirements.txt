@@ -1,0 +1,5 @@
+# 生产依赖（仅这 3 个，无测试/开发依赖）
+# 需要 Python >= 3.9（ZoneInfo）；镜像基线为 python:3.12-slim
+flask>=3.0,<4
+requests>=2.31,<3
+gunicorn>=21,<24

@@ -1,0 +1,24 @@
+# 企业微信应用消息推送网关 —— 生产部署（端口映射到宿主机，适合内网 / ZeroTier 场景）
+services:
+  qywx-push-gateway:
+    build: .
+    image: qywx-push-gateway:1.0.0
+    container_name: qywx-push-gateway
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true      # 禁止容器内提权
+    ports:
+      - "5105:5105"
+    env_file:
+      - .env                        # 凭据只放这里；首次使用先 cp .env.example .env
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,urllib.request,sys;p=os.getenv('QYWX_PORT','5105');sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:'+p+'/healthz',timeout=2).status==200 else 1)"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
