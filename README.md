@@ -291,7 +291,7 @@ curl -s http://127.0.0.1:5105/healthz
 ```
 
 ```json
-{"ok":true,"version":"qywx-push-gateway/1.0.0","buildtime":"2026-12-08","apps":4,"auth":true,"api_base":"https://qyapi.weixin.qq.com"}
+{"ok":true,"version":"qywx-push-gateway/1.0.0","buildtime":"2026-12-09T00:20:00Z","apps":4,"auth":true,"api_base":"https://qyapi.weixin.qq.com"}
 ```
 
 配置缺失时返回 **503**（不是 200），并列出具体问题，容器不会被误判为 healthy：
@@ -332,6 +332,7 @@ curl -s http://127.0.0.1:5105/
 | `QYWX_TOKEN_SAFETY` | `300` | token 提前过期秒数 |
 | `QYWX_HTTP_TIMEOUT` | `10` | 调用企业微信超时（秒） |
 | `QYWX_ALLOW_NO_AUTH` | `0` | 允许无 key 访问（仅内网调试） |
+| `QYWX_BUILDTIME` | `dev` | 只读，由镜像构建时注入（UTC ISO 8601），出现在 `buildtime` 字段；`python app.py` 直跑时为 `dev` |
 
 ## 9. 企业微信侧准备（容易踩的坑）
 
@@ -358,6 +359,7 @@ qywx-push-gateway/
 ├── .gitignore
 ├── deploy/install-vps.sh  # VPS 一键构建启动 + 健康检查 + 打印出口 IP
 ├── docs/deploy-vps.md     # 拓扑方案：VPS 部署 / frp 隧道 / ZeroTier / Cloudflare Tunnel
+├── LICENSE                # MIT
 └── README.md
 ```
 
@@ -456,5 +458,8 @@ docker push <账号>/qywx-push-gateway:1.0.1
 
 > `app.py` 里的 `VERSION` 默认值是内置兜底，容器内实际版本来自 `QYWX_VERSION`（Dockerfile 由 `APP_VERSION` 生成）；
 > 本地 `python app.py` 想显示自定义版本可 `export QYWX_VERSION=qywx-push-gateway/dev`。
+>
+> `buildtime` 同理：CI 用 `BUILD_TIME`（`date -u +%Y-%m-%dT%H:%M:%SZ`）注入 `QYWX_BUILDTIME`，并写进 OCI 标签
+> `org.opencontainers.image.created`；本地 `docker build` 不传则该字段为 `dev`，不再写死日期。
 
 

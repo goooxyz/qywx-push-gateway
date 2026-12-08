@@ -2,13 +2,18 @@
 FROM python:3.12-slim
 
 ARG APP_VERSION=1.0.0
+ARG BUILD_TIME=""
 
 LABEL org.opencontainers.image.title="qywx-push-gateway" \
       org.opencontainers.image.description="WeCom application message push gateway: accepts arbitrary JSON webhooks plus the legacy /wechat API" \
-      org.opencontainers.image.version="${APP_VERSION}"
+      org.opencontainers.image.version="${APP_VERSION}" \
+      org.opencontainers.image.created="${BUILD_TIME}"
 
 # 让 /healthz 与 / 里报的版本号与镜像 tag 一致（CI 用 git tag 注入 APP_VERSION）
 ENV QYWX_VERSION=qywx-push-gateway/${APP_VERSION}
+
+# 构建时间：CI 传 UTC ISO 8601（如 2026-12-09T00:20:00Z）；不传则为空 → app.py 报 dev
+ENV QYWX_BUILDTIME=${BUILD_TIME}
 
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \

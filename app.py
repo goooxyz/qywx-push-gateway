@@ -47,7 +47,9 @@ import requests
 from flask import Flask, jsonify, request
 
 VERSION = os.environ.get("QYWX_VERSION", "").strip() or "qywx-push-gateway/1.0.0"
-BUILDTIME = "2026-12-08"
+# 构建时间由镜像注入（Dockerfile 的 QYWX_BUILDTIME，CI 传 UTC ISO 8601）；
+# 源码直跑 / 本地构建未传时为 dev，不再把某个固定日期焊进代码。
+BUILDTIME = os.environ.get("QYWX_BUILDTIME", "").strip() or "dev"
 
 # --------------------------------------------------------------------------- #
 # 配置（全部来自环境变量，与镜像原有约定保持一致）
