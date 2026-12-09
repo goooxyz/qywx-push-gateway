@@ -395,11 +395,37 @@ docker run -d --name qywx-push-gateway --restart=unless-stopped \
 
 ## 12. 安全建议
 
-- 只暴露在内网；要对公网开放就套 Nginx + HTTPS，并且**只用 header 传 key**（URL 里的 key 会进 access log）。
-- 访问日志已改为只记路径不记 query（`gunicorn_conf.py` 的 `access_log_format`），即便 key 写在 URL 上也不会落到容器日志。
-- 把 `Authorization: Bearer <key>` 作为首选鉴权方式，Agent2API 的「自定义请求头」正好支持。
-- `QYWX_SECRET` 属于高敏凭据，用 docker secret / compose 变量注入，别写进镜像。
-- 建议开启 `QYWX_RATE_LIMIT`（例如 60/min），避免误配置导致刷屏或触发企业微信频控。
+- **鉴权用 URL 或 header 都行**，服务端四个通道同等对待：`?key=` → `X-Webhook-Key` / `X-Api-Key` / `X-Qywx-Key` → `Authorization: Bearer` → JSON body 的 `"key"`，任一命中即通过（`hmac.compare_digest` 定长比较）。
+  - **URL 传 key 最省事**：`POST /webhook?key=<安全码>&num=1&toparty=<部门ID>`，上游只要支持「填个 URL」就能用，不需要配请求头。
+  - **header 传 key 更隐蔽**：key 不进 URL，因此不会出现在反代日志、浏览器历史、截图与分享链接里。适合公网暴露、或上游支持自定义请求头的场景（Agent2API 的「自定义请求头」正好支持）。
+  - 判断标准：**URL 会不会被第三方设备/服务记录**。全内网直连用 URL 没问题；过 Nginx / CDN / 云负载均衡就用 header。
+- 访问日志已改为只记路径不记 query（`gunicorn_conf.py` 的 `access_log_format` 用 `%(U)s`），即便 key 写在 URL 上也不会落到容器日志。
+- **Nginx 反代要同步改 `log_format`**，否则外层日志会把 key 记下来，上面那条加固等于被绕过：
+
+  ```nginx
+  # /etc/nginx/nginx.conf —— 关键是 $uri（不含 query），不要用 $request_uri
+  log_format main '$remote_addr - $remote_user [$time_local] '
+                  '"$request_method $uri $server_protocol" $status $body_bytes_sent '
+                  '"$http_referer" "$http_user_agent"';
+
+  server {
+      listen 443 ssl;
+      server_name push.example.com;
+
+      location / {
+          proxy_pass http://127.0.0.1:5105;
+          proxy_set_header Host $host;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      }
+  }
+  ```
+
+  - `$request_uri` = 原始 URI **含** query（会记录 `?key=...`）；`$uri` / `$document_uri` = 规范化后的路径，**不含** query。
+  - 只有确实位于可信反代之后才设 `QYWX_TRUST_PROXY=1`；否则任何人伪造 `X-Forwarded-For` 就能为限流造出无限多个桶。
+  - 同理检查 CDN / 云 WAF / API 网关的访问日志：它们默认多记全 URL，key 放在 URL 上时会一并留痕。
+- `QYWX_SECRET_KEY` 用 `openssl rand -hex 16` 生成，只用字母数字（避免 URL 百分号编码的坑）；不要用短词，`?key=` 在 URL 上更容易被扫到和撞库。
+- 公网暴露再加两条：`QYWX_RATE_LIMIT`（例如 60/min）+ 前置 HTTPS。限流桶按来源 IP 计，注意容器化后 `docker-proxy` 会把来源 MASQUERADE 成网桥网关，实际是「所有外部来源共用一个桶」。
+- `QYWX_SECRET`（企业微信应用 Secret）属于高敏凭据，用 docker secret / env_file 注入，别写进镜像、别提交进仓库。
 
 ## 13. CI：从 GitHub 自动构建并推送 Docker Hub
 
