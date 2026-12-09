@@ -2,7 +2,7 @@
 
 企业微信（WeCom）应用消息推送网关：单容器、无状态、非 root 运行。
 
-[![build-and-push](https://github.com/<你的GitHub账号>/qywx-push-gateway/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/<你的GitHub账号>/qywx-push-gateway/actions/workflows/docker-publish.yml)
+[![build-and-push](https://github.com/goooxyz/qywx-push-gateway/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/<你的GitHub账号>/qywx-push-gateway/actions/workflows/docker-publish.yml)
 [![Docker Image](https://img.shields.io/docker/v/<你的DockerHub账号>/qywx-push-gateway?label=docker%20hub)](https://hub.docker.com/r/<你的DockerHub账号>/qywx-push-gateway)
 [![Image Size](https://img.shields.io/docker/image-size/<你的DockerHub账号>/qywx-push-gateway?label=size)](https://hub.docker.com/r/<你的DockerHub账号>/qywx-push-gateway)
 
@@ -190,7 +190,7 @@ IP: 1.2.3.4
 
 | 参数 | 必填 | 说明 |
 |---|---|---|
-| `key` | 是* | 安全码；也可用 `Authorization: Bearer <key>`、`X-Webhook-Key`，或 JSON body 里的 `key` |
+| `key` | 是* | 安全码；也可在webhook请求中用 `Authorization: Bearer <key>`、`X-Webhook-Key`，或 JSON body 里的 `key` |
 | `msgtype` | 否 | `1` text（默认）/ `2` textcard / `3` news / `4` mpnews / `5` markdown |
 | `num` | 否 | 用第几个应用，默认 `QYWX_DEFAULT_NUM`（1 起） |
 | `touser` | 否 | 成员 UserID，多人用 `\|` 分隔，默认 `@all`。⚠️ 实测存在「指定 userid 静默不投递」，优先用 `toparty` |
