@@ -415,12 +415,15 @@ docker run -d --name qywx-push-gateway --restart=unless-stopped \
       location / {
           proxy_pass http://127.0.0.1:5105;
           proxy_set_header Host $host;
-          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          # 必须「覆盖」而不是「追加」：本服务取 XFF 的第一个值，
+          # $proxy_add_x_forwarded_for 会把客户端自带的伪造 IP 留在最前面，等于白开
+          proxy_set_header X-Forwarded-For $remote_addr;
       }
   }
   ```
 
   - `$request_uri` = 原始 URI **含** query（会记录 `?key=...`）；`$uri` / `$document_uri` = 规范化后的路径，**不含** query。
+  - **XFF 必须覆盖而非追加**：服务端取 `X-Forwarded-For` 的**第一个**值，用 `$proxy_add_x_forwarded_for` 时客户端自带的 `X-Forwarded-For: 9.9.9.9` 会排在真实 IP 前面，限流与日志都被伪造。用 `$remote_addr` 单值覆盖；若链路有多层代理，则改成信任最右一跳（或前置 real_ip 模块）后再传单值。
   - 只有确实位于可信反代之后才设 `QYWX_TRUST_PROXY=1`；否则任何人伪造 `X-Forwarded-For` 就能为限流造出无限多个桶。
   - 同理检查 CDN / 云 WAF / API 网关的访问日志：它们默认多记全 URL，key 放在 URL 上时会一并留痕。
 - `QYWX_SECRET_KEY` 用 `openssl rand -hex 16` 生成，只用字母数字（避免 URL 百分号编码的坑）；不要用短词，`?key=` 在 URL 上更容易被扫到和撞库。
