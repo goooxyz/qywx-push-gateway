@@ -2,9 +2,9 @@
 
 企业微信（WeCom）应用消息推送网关：单容器、无状态、非 root 运行。
 
-[![build-and-push](https://github.com/goooxyz/qywx-push-gateway/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/<你的GitHub账号>/qywx-push-gateway/actions/workflows/docker-publish.yml)
-[![Docker Image](https://img.shields.io/docker/v/<你的DockerHub账号>/qywx-push-gateway?label=docker%20hub)](https://hub.docker.com/r/<你的DockerHub账号>/qywx-push-gateway)
-[![Image Size](https://img.shields.io/docker/image-size/<你的DockerHub账号>/qywx-push-gateway?label=size)](https://hub.docker.com/r/<你的DockerHub账号>/qywx-push-gateway)
+[![build-and-push](https://github.com/goooxyz/qywx-push-gateway/actions/workflows/docker-publish.yml/badge.svg)](https://github.com/goooxyz/qywx-push-gateway/actions/workflows/docker-publish.yml)
+[![Docker Image](https://img.shields.io/docker/v/goooxyz/qywx-push-gateway?label=docker%20hub)](https://hub.docker.com/r/goooxyz/qywx-push-gateway)
+[![Image Size](https://img.shields.io/docker/image-size/goooxyz/qywx-push-gateway?label=size)](https://hub.docker.com/r/goooxyz/qywx-push-gateway)
 
 在 [`kukudemajia/qywx_api`](https://hub.docker.com/r/kukudemajia/qywx_api) 的基础上做的**兼容增强版**：
 保留原版的 `/wechat` 接口与全部环境变量约定，新增一个能直接对接 **JSON Webhook** 发送方的 `POST /webhook`，
