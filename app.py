@@ -32,6 +32,7 @@ qywx-push-gateway（Webhook 版）
 from __future__ import annotations
 
 import hmac
+import html as _html
 import json
 import logging
 import os
@@ -535,8 +536,22 @@ def build_payload(msgtype: int, agentid: str, touser: str, title: str,
         }
     if msgtype == 2:  # 扩展：文本卡片（title 限 128 字节，description 限 512 字节）
         description = content
-        if "<" not in description:
-            description = description.replace("\n", "<br/>")
+        if "<div" not in description:
+            # 企业微信文本卡片不渲染 <br/>（会原样显示），换行须用 div 分行；
+            # 已带 div 的 HTML 描述原样透传
+            lines = [
+                f'<div class="normal">{_html.escape(line) or " "}</div>'
+                for line in description.split("\n")
+            ]
+            # div 包裹会膨胀字节数，逐行累加确保不超 512 字节上限
+            description = ""
+            for line in lines:
+                if len((description + line).encode("utf-8")) > 512:
+                    break
+                description += line
+            if not description and lines:
+                inner = truncate_bytes(_html.escape(content.split("\n")[0]), 512 - 27)
+                description = f'<div class="normal">{inner}</div>'
         return {
             "touser": touser,
             "msgtype": "textcard",

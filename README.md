@@ -235,7 +235,7 @@ curl -X POST 'http://127.0.0.1:5105/webhook?num=4&toparty=1&msgtype=2&title=备�
 ```
 
 > `textcard` 的 `title` 上限 128 字节、`description` 上限 512 字节，超长按 UTF-8 截断；
-> 描述里可以写 `<div class="gray">次要说明</div>` 这类企业微信支持的 HTML，纯文本换行会自动转 `<br/>`。
+> 描述里可以写 `<div class="gray">次要说明</div>` 这类企业微信支持的 HTML，纯文本换行会自动转成 `<div class="normal">` 分行（企业微信文本卡片不渲染 `<br/>`）。
 
 ### 7.3 接口清单
 
